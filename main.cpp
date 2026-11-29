@@ -149,7 +149,41 @@ public:
 
 class Attendence
 {
+private:
+    string registrationNo;
+    string courseCode;
+    int totalClasses;
+    int attendedClasses;
+
 public:
+    Attendence()
+    {
+        registrationNo = "";
+        courseCode = "";
+        totalClasses = 0;
+        attendedClasses = 0;
+    }
+    Attendence(string regNo, string code, int total, int attended)
+    {
+        registrationNo = regNo;
+        courseCode = code;
+        totalClasses = total;
+        attendedClasses = attended;
+    }
+    // Setters
+    void setRegistrationNo(string regNo);
+    void setCourseCode(string code);
+    void setTotalClasses(int total);
+    void setAttendedClasses(int attended);
+    // Getters
+    string getRegistrationNo();
+    string getCourseCode();
+    int getTotalClasses();
+    int getAttendedClasses();
+    // calculation
+    float calculateAttendancePercentage();
+    // Display
+    void displayAttendanceDetails();
 };
 
 class Assessment
@@ -188,7 +222,38 @@ public:
 
 class ResultCard
 {
+private:
+    string registrationNo;
+    string studentName;
+    int semester;
+    float totalMarks;
+    float obtainedMarks;
+    float percentage;
+    float GPA;
+
 public:
+    // Constructors
+    ResultCard();
+    ResultCard(string regNo, string name, int sem);
+
+    // Setters
+    void setRegistrationNo(string regNo);
+    void setStudentName(string name);
+    void setSemester(int sem);
+
+    // Getters
+    string getRegistrationNo();
+    string getStudentName();
+    int getSemester();
+
+    // Calculations
+    float calculateTotalMarks();
+    float calculateObtainedMarks();
+    float calculatePercentage();
+    float calculateGPA();
+
+    // Display
+    void displayResultCard();
 };
 
 class Portal
