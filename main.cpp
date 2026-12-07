@@ -1,6 +1,9 @@
+
 #include <iostream>
 #include <string>
 using namespace std;
+
+// ================= USER =================
 
 class User
 {
@@ -11,40 +14,21 @@ protected:
     string name;
 
 public:
-    User()
-    {
-        username = "";
-        password = "";
-        role = "";
-        name = "";
-    }
-    User(string u, string p, string r, string n)
-    {
-        username = u;
-        password = p;
-        role = r;
-        name = n;
-    }
-    bool login(string u, string p)
-    {
-        return (username == u && password == p);
-    }
-    string getRole()
-    {
-        return role;
-    }
-    string getName()
-    {
-        return name;
-    }
+    User();
+    User(string u, string p, string r, string n);
+
+    bool login(string u, string p);
+    string getRole();
+    string getName();
 };
+
+// ================= ADMIN =================
 
 class Admin : public User
 {
 public:
-    void adminDashboard()
-    {
-    }
+    void adminDashboard();
+
     // Student Management
     void addStudent(string StudentId);
     void updateStudent(string StudentId);
@@ -63,12 +47,16 @@ public:
     void addCourse(int CourseId);
     void updateCourse(int CourseId);
     void removeCourse(int CourseId);
-    // course assignment
+
+    // Course Assignment
     void assignTeacherToCourse(string teacherID, string courseCode);
     void enrollStudentInCourse(string registrationNo, string courseCode);
+
     // Result Management
     void viewStudentResult(int StudentId);
 };
+
+// ================= TEACHER =================
 
 class Teacher : public User
 {
@@ -77,10 +65,19 @@ protected:
     string designation;
 
 public:
-    void teacherDashboard()
-    {
-    }
+    void teacherDashboard();
+
+    // Assignment Management
+    void uploadAssignment();
+    void updateAssignment(int assignmentID);
+    void viewAssignments();
+
+    // Marks Management
+    void addStudentMarks(string registrationNo);
+    void uploadMarks();
 };
+
+// ================= STUDENT =================
 
 class Student : public User
 {
@@ -90,10 +87,22 @@ protected:
     int semester;
 
 public:
-    void studentDashboard()
-    {
-    }
+    void studentDashboard();
+
+    // Assignment
+    void viewAssignments();
+    void viewAssignmentDeadline();
+
+    // Marks
+    void viewMarks();
+    void viewResult();
+
+    // Notifications
+    void viewNotifications();
+    void markNotificationAsRead(int notificationID);
 };
+
+// ================= COURSE =================
 
 class Course
 {
@@ -105,47 +114,18 @@ private:
     string teacherID;
 
 public:
-    Course()
-    {
-        courseID = 0;
-        courseCode = "";
-        courseName = "";
-        creditHours = 0;
-        teacherID = "";
-    }
-    Course(int id, string code, string name, int hours, string teacher)
-    {
-        courseID = id;
-        courseCode = code;
-        courseName = name;
-        creditHours = hours;
-        teacherID = teacher;
-    }
-    void setCourseID(int id)
-    {
-        courseID = id;
-    }
-    void setCourseCode(string code)
-    {
-        courseCode = code;
-    }
-    void setCourseName(string name)
-    {
-        courseName = name;
-    }
-    void setCreditHours(int hours)
-    {
-        creditHours = hours;
-    }
-    void displayCourseDetails()
-    {
-        cout << "Course ID: " << courseID << endl;
-        cout << "Course Code: " << courseCode << endl;
-        cout << "Course Name: " << courseName << endl;
-        cout << "Credit Hours: " << creditHours << endl;
-        cout << "Teacher ID: " << teacherID << endl;
-    }
+    Course();
+    Course(int id, string code, string name, int hours, string teacher);
+
+    void setCourseID(int id);
+    void setCourseCode(string code);
+    void setCourseName(string name);
+    void setCreditHours(int hours);
+
+    void displayCourseDetails();
 };
+
+// ================= ATTENDANCE =================
 
 class Attendence
 {
@@ -156,35 +136,29 @@ private:
     int attendedClasses;
 
 public:
-    Attendence()
-    {
-        registrationNo = "";
-        courseCode = "";
-        totalClasses = 0;
-        attendedClasses = 0;
-    }
-    Attendence(string regNo, string code, int total, int attended)
-    {
-        registrationNo = regNo;
-        courseCode = code;
-        totalClasses = total;
-        attendedClasses = attended;
-    }
+    Attendence();
+    Attendence(string regNo, string code, int total, int attended);
+
     // Setters
     void setRegistrationNo(string regNo);
     void setCourseCode(string code);
     void setTotalClasses(int total);
     void setAttendedClasses(int attended);
+
     // Getters
     string getRegistrationNo();
     string getCourseCode();
     int getTotalClasses();
     int getAttendedClasses();
-    // calculation
+
+    // Calculation
     float calculateAttendancePercentage();
+
     // Display
     void displayAttendanceDetails();
 };
+
+// ================= ASSESSMENT =================
 
 class Assessment
 {
@@ -194,31 +168,27 @@ private:
     int obtainedMarks;
 
 public:
-    Assessment()
-    {
-        assessmentType = "";
-        totalMarks = 0;
-        obtainedMarks = 0;
-    }
-    Assessment(string type, int total, int obtained)
-    {
-        assessmentType = type;
-        totalMarks = total;
-        obtainedMarks = obtained;
-    }
+    Assessment();
+    Assessment(string type, int total, int obtained);
+
     // Setters
     void setAssessmentType(string type);
     void setTotalMarks(int total);
     void setObtainedMarks(int obtained);
+
     // Getters
     string getAssessmentType();
     int getTotalMarks();
     float getObtainedMarks();
-    // calculation
+
+    // Calculation
     float calculateMarks();
+
     // Display
     void displayAssessmentDetails();
 };
+
+// ================= RESULT CARD =================
 
 class ResultCard
 {
@@ -256,6 +226,104 @@ public:
     void displayResultCard();
 };
 
+// ================= ASSIGNMENT =================
+
+class Assignment
+{
+private:
+    int assignmentID;
+    string assignmentTitle;
+    string courseCode;
+    string description;
+    string uploadDate;
+    string deadline;
+    bool reminderSent;
+
+public:
+    Assignment();
+    Assignment(int id, string title, string code,
+               string desc, string upload, string dueDate);
+
+    // Setters
+    void setAssignmentID(int id);
+    void setAssignmentTitle(string title);
+    void setCourseCode(string code);
+    void setDescription(string desc);
+    void setDeadline(string dueDate);
+
+    // Getters
+    int getAssignmentID();
+    string getAssignmentTitle();
+    string getCourseCode();
+    string getDeadline();
+
+    // Assignment Operations
+    void uploadAssignment();
+    void updateAssignment();
+    void displayAssignment();
+
+    // Reminder
+    bool getReminderStatus();
+    void setReminderStatus(bool status);
+};
+
+// ================= NOTIFICATION =================
+
+class Notification
+{
+private:
+    int notificationID;
+    string registrationNo;
+    string notificationMessage;
+    string notificationType;
+    string notificationDate;
+    bool isRead;
+
+public:
+    Notification();
+    Notification(int id, string regNo, string message,
+                 string type, string date);
+
+    // Setters
+    void setNotification(string message);
+    void setNotificationType(string type);
+    void setNotificationDate(string date);
+    void markAsRead();
+
+    // Getters
+    int getNotificationID();
+    string getRegistrationNo();
+    string getNotificationMessage();
+    string getNotificationType();
+    bool getStatus();
+
+    // Display
+    void displayNotification();
+};
+
+// ================= NOTIFICATION MANAGER =================
+
+class NotificationManager
+{
+public:
+    // Assignment Notification
+    void notifyNewAssignment(string courseCode);
+
+    // Marks Notification
+    void notifyMarksUploaded(string registrationNo);
+
+    // Deadline Reminder
+    void notifyDeadlineReminder(int assignmentID);
+
+    // Check deadlines and send reminders
+    void checkAssignmentDeadlines();
+
+    // Student Notifications
+    void showStudentNotifications(string registrationNo);
+};
+
+// ================= PORTAL =================
+
 class Portal
 {
 private:
@@ -263,17 +331,12 @@ private:
     string currentUserRole;
     bool sessionActive;
 
-    bool authenticateUser(string inputUsername, string inputPassword)
-    {
-    }
+    bool authenticateUser(string inputUsername,
+                          string inputPassword);
 
 public:
-    Portal()
-    {
-        currentUserName = "";
-        currentUserRole = "";
-        sessionActive = false;
-    }
+    Portal();
+
     void loginMenu();
     void identifyUserRole();
     void displayDashboard();
@@ -281,8 +344,11 @@ public:
     void logout();
 };
 
+// ================= MAIN =================
+
 int main()
 {
-    cout << "Welcome to the University Management System!" << endl;
+    cout << "Welcome to the Student Portal!" << endl;
+
     return 0;
 }
