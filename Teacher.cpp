@@ -5,6 +5,7 @@
 #include <fstream>
 #include <sstream>
 #include <vector>
+#include <stdexcept>
 using namespace std;
 
 // Shared data files (same layout as used by Student.cpp)
@@ -15,8 +16,37 @@ static const string ATTENDANCE_FILE  = "data/attendance.txt";  // student|course
 
 Teacher::Teacher() : User() {}
 
-Teacher::Teacher(string u, string p, string n, string e, string ph)
-    : User(u, p, "teacher", n, e, ph) {}
+Teacher::Teacher(string u, string p, string n, string e, string ph,
+                 string empID, string dept, string specialty, string title, string degree)
+    : User(u, p, "teacher", n, e, ph),
+      employeeID(empID), department(dept), specialization(specialty),
+      designation(title), qualification(degree) {}
+
+string Teacher::getEmployeeID() const { return employeeID; }
+string Teacher::getDepartment() const { return department; }
+string Teacher::getSpecialization() const { return specialization; }
+string Teacher::getDesignation() const { return designation; }
+string Teacher::getQualification() const { return qualification; }
+
+void Teacher::setProfessionalInfo(string empID, string dept, string specialty,
+                                  string title, string degree)
+{
+    employeeID = empID;
+    department = dept;
+    specialization = specialty;
+    designation = title;
+    qualification = degree;
+}
+
+void Teacher::displayProfile() const
+{
+    User::displayProfile();
+    cout << "Employee ID: " << employeeID << endl;
+    cout << "Department: " << department << endl;
+    cout << "Specialization: " << specialization << endl;
+    cout << "Designation: " << designation << endl;
+    cout << "Qualification: " << qualification << endl;
+}
 
 static int nextAssignmentID()
 {
@@ -98,7 +128,7 @@ void Teacher::viewPendingAssignments()
         getline(ss, solution, '|');
         getline(ss, status, '|');
 
-        if (status != "Pending") continue;
+        if (status != "Submitted" && status != "Pending") continue;
 
         any = true;
         cout << "Assignment " << assignIdStr << " | Student: " << student
@@ -278,6 +308,16 @@ void Teacher::uploadMarks()
     cin >> courseID;
     cout << "Enter marks (0-100): ";
     cin >> marks;
+
+    try {
+        if (!cin || marks < 0.0f || marks > 100.0f)
+            throw invalid_argument("Marks must be a number between 0 and 100.");
+    } catch (const invalid_argument &e) {
+        cout << "Invalid marks: " << e.what() << endl;
+        cin.clear();
+        cin.ignore(10000, '\n');
+        return;
+    }
 
     // Try to update an existing row first
     ifstream inFile(MARKS_FILE);

@@ -6,7 +6,7 @@ using namespace std;
 
 class User
 {
-protected:
+private:
     string username;
     string password;
     string role;
@@ -17,8 +17,10 @@ protected:
 public:
     User();
     User(string u, string p, string r, string n, string e, string ph);
+    virtual ~User();
 
     bool login(string u, string p);
+    bool login(string u, string p, string requiredRole);
 
     string getRole();
     string getName();
@@ -29,6 +31,7 @@ public:
 
     void openProfile();
     void updateProfile();
+    virtual void displayProfile() const;
 
     // ---------- File Handling (Persistence Layer) ----------
     static const string USERS_FILE;

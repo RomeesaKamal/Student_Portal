@@ -5,9 +5,28 @@
 
 class Student : public User
 {
+private:
+    string registrationNo;
+    string department;
+    string program;
+    string batch;
+    string section;
+    int currentSemester;
+
 public:
     Student();
-    Student(string u, string p, string n, string e, string ph);
+    Student(string u, string p, string n, string e, string ph,
+            string regNo = "", string dept = "", string prog = "",
+            string studentBatch = "", string studentSection = "", int semester = 1);
+    string getRegistrationNo() const;
+    string getDepartment() const;
+    string getProgram() const;
+    string getBatch() const;
+    string getSection() const;
+    int getCurrentSemester() const;
+    void setAcademicInfo(string regNo, string dept, string prog,
+                         string studentBatch, string studentSection, int semester);
+    void displayProfile() const override;
 
     void viewCourses();
     void viewAssignments();

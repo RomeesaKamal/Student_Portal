@@ -629,14 +629,14 @@ private:
                                                                                      : "Login Accounts");
         dlg.resize(850, 500);
         QVBoxLayout *root = new QVBoxLayout(&dlg);
-        QTableWidget *t = new QTableWidget(0, 5);
-        t->setHorizontalHeaderLabels({"Username", "Role", "Name", "Email", "Phone"});
+        QTableWidget *t = new QTableWidget(0, 7);
+        t->setHorizontalHeaderLabels({"Username", "Role", "Name", "Email", "Phone", "Department", "Program / Specialization"});
         t->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
         t->setSelectionBehavior(QAbstractItemView::SelectRows);
         t->setSelectionMode(QAbstractItemView::SingleSelection);
         t->setEditTriggers(QAbstractItemView::NoEditTriggers);
         auto refresh = [&, role]()
-        { t->setRowCount(0); for (const QString &line : Data::users(role)) { QStringList f=Data::fields(line); int r=t->rowCount(); t->insertRow(r); QStringList show={f.value(0),f.value(2),f.value(3),f.value(4),f.value(5)}; for(int c=0;c<show.size();++c)t->setItem(r,c,new QTableWidgetItem(show[c])); } };
+        { t->setRowCount(0); for (const QString &line : Data::users(role)) { QStringList f=Data::fields(line); int r=t->rowCount(); t->insertRow(r); QStringList show={f.value(0),f.value(2),f.value(3),f.value(4),f.value(5),f.value(7),f.value(8)}; for(int c=0;c<show.size();++c)t->setItem(r,c,new QTableWidgetItem(show[c])); } };
         refresh();
         root->addWidget(t);
         QHBoxLayout *buttons = new QHBoxLayout;
@@ -658,8 +658,9 @@ private:
     }
     void addUser(const QString &forcedRole)
     {
+        const bool isStudent = forcedRole == "student";
         QDialog dlg(dashboard);
-        dlg.setWindowTitle(forcedRole == "teacher" ? "Add Teacher" : "Add Student");
+        dlg.setWindowTitle(isStudent ? "Add Student" : "Add Teacher");
         QFormLayout form(&dlg);
         QLineEdit name, username, password, email, phone;
         password.setEchoMode(QLineEdit::Password);
@@ -668,31 +669,54 @@ private:
         form.addRow("Password", &password);
         form.addRow("Email", &email);
         form.addRow("Phone", &phone);
+
+        QLineEdit field1, field2, field3, field4, field5;
+        QSpinBox semester;
+        if (isStudent) {
+            semester.setRange(1, 12);
+            semester.setValue(1);
+            form.addRow("Registration number", &field1);
+            form.addRow("Department", &field2);
+            form.addRow("Program / Discipline", &field3);
+            form.addRow("Batch", &field4);
+            form.addRow("Section", &field5);
+            form.addRow("Current semester", &semester);
+        } else {
+            form.addRow("Employee ID", &field1);
+            form.addRow("Department", &field2);
+            form.addRow("Specialization", &field3);
+            form.addRow("Designation", &field4);
+            form.addRow("Qualification", &field5);
+        }
+
         QHBoxLayout *buttons = new QHBoxLayout;
         QPushButton *save = new QPushButton("Save Record"), *cancel = new QPushButton("Cancel");
-        buttons->addWidget(save);
-        buttons->addWidget(cancel);
-        form.addRow(buttons);
+        buttons->addWidget(save); buttons->addWidget(cancel); form.addRow(buttons);
         connect(cancel, &QPushButton::clicked, &dlg, &QDialog::reject);
         connect(save, &QPushButton::clicked, &dlg, &QDialog::accept);
-        if (dlg.exec() != QDialog::Accepted)
-            return;
-        QString n = Data::safe(name.text()), u = Data::safe(username.text()), p = Data::safe(password.text());
-        if (n.isEmpty() || u.isEmpty() || p.isEmpty())
-        {
-            QMessageBox::warning(dashboard, "Validation", "Name, username and password are required.");
-            return;
+        if (dlg.exec() != QDialog::Accepted) return;
+
+        QString n=Data::safe(name.text()), u=Data::safe(username.text()), pw=Data::safe(password.text());
+        if (n.isEmpty() || u.isEmpty() || pw.isEmpty()) {
+            QMessageBox::warning(dashboard, "Validation", "Name, username and password are required."); return;
         }
-        User user(u.toStdString(), p.toStdString(), forcedRole.toStdString(), n.toStdString(), Data::safe(email.text()).toStdString(), Data::safe(phone.text()).toStdString());
-        std::string error;
-        if (!PortalData::registerAccount(user, &error))
-            QMessageBox::warning(dashboard, "Save failed", QString::fromStdString(error));
-        else
-        {
-            QMessageBox::information(dashboard, "Saved", forcedRole == "teacher" ? "Teacher record created successfully." : "Student record created successfully.");
-            if (adminUi)
-                refreshAdminStats();
+        for (const QString &line : Data::read(Data::USERS))
+            if (Data::fields(line).value(0).compare(u, Qt::CaseInsensitive)==0) {
+                QMessageBox::warning(dashboard, "Duplicate username", "Choose a unique username."); return;
+            }
+
+        QStringList record = {u, pw, forcedRole, n, Data::safe(email.text()), Data::safe(phone.text())};
+        record << Data::safe(field1.text()) << Data::safe(field2.text())
+               << Data::safe(field3.text()) << Data::safe(field4.text())
+               << Data::safe(field5.text());
+        if (isStudent) record << QString::number(semester.value());
+        if (!Data::write(Data::USERS, {record.join('|')}, true)) {
+            QMessageBox::warning(dashboard, "Save failed", "Could not save the account."); return;
         }
+        QMessageBox::information(dashboard, "Saved", isStudent ?
+            "Student account and academic information saved." :
+            "Teacher account and professional information saved.");
+        if (adminUi) refreshAdminStats();
     }
     void editUser(const QString &username)
     {
@@ -712,7 +736,7 @@ private:
 
         QDialog dlg(dashboard);
         dlg.setWindowTitle("Edit Account");
-        dlg.resize(420, 300);
+        dlg.resize(540, 620);
 
         QFormLayout form(&dlg);
         QLineEdit usernameEdit(old[0]);
@@ -720,6 +744,9 @@ private:
         QLineEdit email(old[4]);
         QLineEdit phone(old[5]);
         QLineEdit password;
+        QLineEdit extra1(old.value(6)), extra2(old.value(7)), extra3(old.value(8));
+        QLineEdit extra4(old.value(9)), extra5(old.value(10));
+        QLineEdit extra6(old.value(11));
 
         usernameEdit.setPlaceholderText("Enter a unique username");
         password.setPlaceholderText("Leave blank to keep current password");
@@ -730,6 +757,20 @@ private:
         form.addRow("Email", &email);
         form.addRow("Phone", &phone);
         form.addRow("New password", &password);
+        if (old.value(2) == "student") {
+            form.addRow("Registration number", &extra1);
+            form.addRow("Department", &extra2);
+            form.addRow("Program / Discipline", &extra3);
+            form.addRow("Batch", &extra4);
+            form.addRow("Section", &extra5);
+            form.addRow("Current semester", &extra6);
+        } else if (old.value(2) == "teacher") {
+            form.addRow("Employee ID", &extra1);
+            form.addRow("Department", &extra2);
+            form.addRow("Specialization", &extra3);
+            form.addRow("Designation", &extra4);
+            form.addRow("Qualification", &extra5);
+        }
 
         QHBoxLayout *buttons = new QHBoxLayout;
         QPushButton *save = new QPushButton("Save Changes");
@@ -775,6 +816,17 @@ private:
                 fields[3] = Data::safe(name.text());
                 fields[4] = Data::safe(email.text());
                 fields[5] = Data::safe(phone.text());
+                if (old.value(2) == "student") {
+                    while (fields.size() < 12) fields << "";
+                    fields[6]=Data::safe(extra1.text()); fields[7]=Data::safe(extra2.text());
+                    fields[8]=Data::safe(extra3.text()); fields[9]=Data::safe(extra4.text());
+                    fields[10]=Data::safe(extra5.text()); fields[11]=Data::safe(extra6.text());
+                } else if (old.value(2) == "teacher") {
+                    while (fields.size() < 11) fields << "";
+                    fields[6]=Data::safe(extra1.text()); fields[7]=Data::safe(extra2.text());
+                    fields[8]=Data::safe(extra3.text()); fields[9]=Data::safe(extra4.text());
+                    fields[10]=Data::safe(extra5.text());
+                }
                 if (!password.text().isEmpty())
                     fields[1] = Data::safe(password.text());
                 userLines << fields.join('|');
@@ -1613,28 +1665,45 @@ private:
     {
         QString username=q(current.getUsername());
         QStringList account;
-        for(const QString &line:Data::users()) { QStringList f=Data::fields(line); if(f.value(0)==username){account=f;break;} }
+        for(const QString &line:Data::users()) {
+            QStringList f=Data::fields(line);
+            if(f.value(0)==username){account=f;break;}
+        }
         if(account.size()<6){QMessageBox::warning(dashboard,"Profile","Your account details could not be loaded.");return;}
-        QDialog dlg(dashboard); dlg.setWindowTitle("Edit My Profile");
+        QDialog dlg(dashboard); dlg.setWindowTitle("My Profile");
         QFormLayout form(&dlg);
         QLabel user(account.value(0)), role(account.value(2)), name(account.value(3));
+        QLabel f1(account.value(6)), f2(account.value(7)), f3(account.value(8));
+        QLabel f4(account.value(9)), f5(account.value(10)), f6(account.value(11));
         QLineEdit email(account.value(4)), phone(account.value(5));
         form.addRow("Username",&user); form.addRow("Role",&role); form.addRow("Name",&name);
+        if(account.value(2)=="student") {
+            form.addRow("Registration No.",&f1); form.addRow("Department",&f2);
+            form.addRow("Program / Discipline",&f3); form.addRow("Batch",&f4);
+            form.addRow("Section",&f5); form.addRow("Current Semester",&f6);
+        } else if(account.value(2)=="teacher") {
+            form.addRow("Employee ID",&f1); form.addRow("Department",&f2);
+            form.addRow("Specialization",&f3); form.addRow("Designation",&f4);
+            form.addRow("Qualification",&f5);
+        }
         form.addRow("Email",&email); form.addRow("Phone",&phone);
-        QPushButton save("Save Changes"),cancel("Cancel"); QHBoxLayout buttons; buttons.addWidget(&save); buttons.addWidget(&cancel); form.addRow(&buttons);
-        connect(&save,&QPushButton::clicked,&dlg,&QDialog::accept); connect(&cancel,&QPushButton::clicked,&dlg,&QDialog::reject);
+        QPushButton save("Save Changes"),cancel("Cancel");
+        QHBoxLayout buttons; buttons.addWidget(&save); buttons.addWidget(&cancel); form.addRow(&buttons);
+        connect(&save,&QPushButton::clicked,&dlg,&QDialog::accept);
+        connect(&cancel,&QPushButton::clicked,&dlg,&QDialog::reject);
         if(dlg.exec()!=QDialog::Accepted)return;
         QString newEmail=Data::safe(email.text()),newPhone=Data::safe(phone.text());
-        if(newEmail.isEmpty()||!newEmail.contains('@')||newEmail.endsWith('@')||newEmail.startsWith('@')){QMessageBox::warning(dashboard,"Invalid Email","Please enter a valid email address.");return;}
+        if(newEmail.isEmpty()||!newEmail.contains('@')||newEmail.endsWith('@')||newEmail.startsWith('@')) {
+            QMessageBox::warning(dashboard,"Invalid Email","Please enter a valid email address.");return;
+        }
         if(newPhone.isEmpty()){QMessageBox::warning(dashboard,"Invalid Phone","Phone number cannot be empty.");return;}
         QStringList updated;
-        for(const QString &line:Data::read(Data::USERS))
-        {
+        for(const QString &line:Data::read(Data::USERS)) {
             QStringList f=Data::fields(line);
             if(f.value(0)==username){while(f.size()<6)f<<"";f[4]=newEmail;f[5]=newPhone;updated<<f.join('|');}
             else updated<<line;
         }
-        if(Data::write(Data::USERS,updated)) QMessageBox::information(dashboard,"Profile Updated","Your email and phone number have been updated successfully.");
+        if(Data::write(Data::USERS,updated)) QMessageBox::information(dashboard,"Profile Updated","Your contact details have been updated successfully.");
         else QMessageBox::warning(dashboard,"Profile","Could not save your profile changes.");
     }
 

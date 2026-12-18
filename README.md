@@ -30,15 +30,17 @@ The two entry points are intentionally kept separate to avoid duplicate `main()`
 
 ## Features at a Glance
 
-- Full OOP class hierarchy: `User`, `Admin`, `Teacher`, `Student`, `Course`, `ResultCard`
+- OOP hierarchy: `User`, `Admin`, `Teacher`, `Student`, `Course`, `ResultCard`
+- Runtime polymorphism through virtual profile display; overloaded role-aware login; private role-specific profile attributes
 - All data persisted via `fstream` to a `data/` folder — survives restarts
 - Role-based dashboards for Admin, Teacher, and Student
 - Assignment creation, submission, and status tracking, including file attachments
 - Configurable per-course assessment weighting (lab vs. non-lab courses)
 - Automatic letter-grade computation
 - Built-in, persistent notification system with unread badges
-- Editable user profile (email & phone) for every role
-- Self-registration for students and teachers from the login screen
+- Editable contact profiles (email & phone) for every role
+- Student academic profile: registration number, department, program, batch, section and semester
+- Teacher professional profile: employee ID, department, specialization, designation and qualification
 
 ---
 
@@ -203,7 +205,7 @@ All persistent data lives under `data/`, using pipe-delimited (`|`) text files:
 
 | File                     | Format                                                                                                                                       |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data/users.txt`         | `username\|password\|role\|name\|email\|phone`                                                                                               |
+| `data/users.txt`         | Common fields: `username\|password\|role\|name\|email\|phone`; student records append `registrationNo\|department\|program\|batch\|section\|semester`; teacher records append `employeeID\|department\|specialization\|designation\|qualification`                                                                                               |
 | `data/courses.txt`       | `courseID\|courseName\|creditHours\|teacherUsername\|hasLab`                                                                                 |
 | `data/enrollments.txt`   | `studentUsername\|courseID`                                                                                                                  |
 | `data/assignments.txt`   | `assignmentID\|courseID\|title\|description\|dueDate` (an optional 6th field stores an attachment path; records without it remain supported) |

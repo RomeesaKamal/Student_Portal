@@ -31,10 +31,17 @@ User::User(string u, string p, string r, string n,
     phone = ph;
 }
 
+User::~User() {}
+
 // Login Authentication (in-memory check, kept for backward compatibility)
 bool User::login(string u, string p)
 {
     return (username == u && password == p);
+}
+
+bool User::login(string u, string p, string requiredRole)
+{
+    return login(u, p) && role == requiredRole;
 }
 
 string User::getRole() { return role; }
@@ -44,8 +51,8 @@ string User::getEmail() { return email; }
 string User::getPhone() { return phone; }
 void User::setPassword(string p) { password = p; }
 
-// Display Profile
-void User::openProfile()
+// Virtual profile display: derived roles can specialize this behavior.
+void User::displayProfile() const
 {
     cout << "\n===== USER PROFILE =====" << endl;
     cout << "Name: " << name << endl;
@@ -53,6 +60,12 @@ void User::openProfile()
     cout << "Email: " << email << endl;
     cout << "Phone: " << phone << endl;
     cout << "Role: " << role << endl;
+}
+
+// Display Profile
+void User::openProfile()
+{
+    displayProfile(); // virtual dispatch to Student/Teacher/Admin profile implementations
 }
 
 // Update Profile (updates object + persists to file)
@@ -171,9 +184,16 @@ bool User::saveProfileUpdate(const User &updated)
 
         if (u == updated.username)
         {
+            // Preserve any role-specific fields appended after the six common User fields.
+            stringstream original(line);
+            vector<string> fields;
+            string field;
+            while (getline(original, field, '|')) fields.push_back(field);
             stringstream newLine;
             newLine << updated.username << "|" << updated.password << "|" << updated.role << "|"
                     << updated.name << "|" << updated.email << "|" << updated.phone;
+            for (size_t i = 6; i < fields.size(); ++i)
+                newLine << "|" << fields[i];
             lines.push_back(newLine.str());
             found = true;
         }

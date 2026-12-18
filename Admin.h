@@ -9,6 +9,7 @@ public:
     Admin();
     Admin(string u, string p, string n, string e, string ph);
 
+    void displayProfile() const override;
     void addStudentRecord();
     void manageLoginAccounts();
     void assignCoursesToTeacher();

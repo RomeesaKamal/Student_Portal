@@ -5,6 +5,7 @@
 #include <fstream>
 #include <sstream>
 #include <vector>
+#include <stdexcept>
 using namespace std;
 
 // enrollments.txt   : studentUsername|courseID
@@ -21,8 +22,43 @@ const string Student::ATTENDANCE_FILE  = "data/attendance.txt";
 
 Student::Student() : User() {}
 
-Student::Student(string u, string p, string n, string e, string ph)
-    : User(u, p, "student", n, e, ph) {}
+Student::Student(string u, string p, string n, string e, string ph,
+                 string regNo, string dept, string prog,
+                 string studentBatch, string studentSection, int semester)
+    : User(u, p, "student", n, e, ph),
+      registrationNo(regNo), department(dept), program(prog),
+      batch(studentBatch), section(studentSection), currentSemester(semester) {}
+
+string Student::getRegistrationNo() const { return registrationNo; }
+string Student::getDepartment() const { return department; }
+string Student::getProgram() const { return program; }
+string Student::getBatch() const { return batch; }
+string Student::getSection() const { return section; }
+int Student::getCurrentSemester() const { return currentSemester; }
+
+void Student::setAcademicInfo(string regNo, string dept, string prog,
+                              string studentBatch, string studentSection, int semester)
+{
+    if (semester < 1 || semester > 12)
+        throw invalid_argument("Semester must be between 1 and 12.");
+    registrationNo = regNo;
+    department = dept;
+    program = prog;
+    batch = studentBatch;
+    section = studentSection;
+    currentSemester = semester;
+}
+
+void Student::displayProfile() const
+{
+    User::displayProfile();
+    cout << "Registration No: " << registrationNo << endl;
+    cout << "Department: " << department << endl;
+    cout << "Program: " << program << endl;
+    cout << "Batch: " << batch << endl;
+    cout << "Section: " << section << endl;
+    cout << "Current Semester: " << currentSemester << endl;
+}
 
 // Read enrollments.txt for this student, then look up course info in courses.txt
 void Student::viewCourses()
@@ -45,7 +81,7 @@ void Student::viewCourses()
         getline(ss, student, '|');
         getline(ss, courseIdStr, '|');
 
-        if (student != username) continue;
+        if (student != getUsername()) continue;
 
         Course c;
         if (Course::loadCourseByID(atoi(courseIdStr.c_str()), c))
@@ -76,7 +112,7 @@ void Student::viewAssignments()
             string student, courseIdStr;
             getline(ss, student, '|');
             getline(ss, courseIdStr, '|');
-            if (student == username) myCourses.push_back(atoi(courseIdStr.c_str()));
+            if (student == getUsername()) myCourses.push_back(atoi(courseIdStr.c_str()));
         }
         enrollFile.close();
     }
@@ -135,7 +171,7 @@ void Student::uploadAssignmentSolution()
         return;
     }
 
-    file << assignmentID << "|" << username << "|" << solution << "|Pending\n";
+    file << assignmentID << "|" << getUsername() << "|" << solution << "|Submitted\n";
     file.close();
 
     cout << "Solution submitted successfully and saved to file!" << endl;
@@ -164,7 +200,7 @@ void Student::viewAssignmentStatus()
         getline(ss, solution, '|');
         getline(ss, status, '|');
 
-        if (student != username) continue;
+        if (student != getUsername()) continue;
 
         any = true;
         cout << "Assignment ID " << assignIdStr << " -> Status: " << status << endl;
@@ -196,7 +232,7 @@ void Student::viewMarks()
         getline(ss, courseIdStr, '|');
         getline(ss, marksStr, '|');
 
-        if (student != username) continue;
+        if (student != getUsername()) continue;
 
         any = true;
         Course c;
@@ -233,7 +269,7 @@ void Student::viewAttendance()
         getline(ss, date, '|');
         getline(ss, status, '|');
 
-        if (student != username) continue;
+        if (student != getUsername()) continue;
 
         total++;
         if (status == "Present") present++;
@@ -250,5 +286,5 @@ void Student::viewAttendance()
 // Delegates to ResultCard's file-handling helper
 void Student::viewResults()
 {
-    ResultCard::viewResultsForStudent(username);
+    ResultCard::viewResultsForStudent(getUsername());
 }

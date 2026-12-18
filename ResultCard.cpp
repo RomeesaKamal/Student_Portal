@@ -2,6 +2,7 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include <stdexcept>
 using namespace std;
 
 // results.txt line format: resultID|studentUsername|courseName|marks|grade|semester
@@ -56,6 +57,8 @@ void ResultCard::getResultDetails()
 
 string ResultCard::calculateGrade(float marks)
 {
+    if (marks < 0.0f || marks > 100.0f)
+        throw invalid_argument("Result marks must be between 0 and 100.");
     if (marks >= 85) return "A";
     if (marks >= 75) return "B";
     if (marks >= 65) return "C";

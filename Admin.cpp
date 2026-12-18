@@ -12,6 +12,12 @@ Admin::Admin() : User() {}
 Admin::Admin(string u, string p, string n, string e, string ph)
     : User(u, p, "admin", n, e, ph) {}
 
+void Admin::displayProfile() const
+{
+    User::displayProfile();
+    cout << "Access: System Administrator" << endl;
+}
+
 // Register a brand-new student account into data/users.txt
 void Admin::addStudentRecord()
 {
