@@ -1,108 +1,95 @@
-# Student Portal (C++ OOP Project — with File Handling)
+# COMSATS Student Portal — C++ OOP Project (with File Handling)
 
-Semester project implementing OOP concepts in C++. This version is **fully functional**:
-every class method is implemented and all data (users, courses, enrollments,
-assignments, submissions, marks, attendance, results) is **persisted to text files**
-under a `data/` folder using `fstream`, so nothing is lost between runs.
+A semester project built around core Object-Oriented Programming concepts in C++. The system models a university portal with three roles — **Admin**, **Teacher**, and **Student** — and persists every piece of data (users, courses, enrollments, assignments, submissions, marks, attendance, and results) to plain text files, so nothing is lost between runs.
 
-## How to Build & Run
+Two front ends are included:
 
-### Option 1 — using the Makefile (Linux/macOS, or Windows with MinGW + make)
-```
+- **Console application** (`main.cpp`) — the original entry point.
+- **Qt Widgets GUI** (`qt_main.cpp`) — a desktop interface built on the same OOP classes and the same `data/*.txt` persistence format.
+
+The two entry points are intentionally kept separate to avoid duplicate `main()` definitions; the Qt build excludes `main.cpp`.
+
+---
+
+## Table of Contents
+
+- [Features at a Glance](#features-at-a-glance)
+- [Getting Started](#getting-started)
+  - [Console Build (Makefile / g++)](#console-build-makefile--g)
+  - [Qt Widgets GUI Build](#qt-widgets-gui-build)
+  - [Windows Build (MSYS2 UCRT64 / MinGW)](#windows-build-msys2-ucrt64--mingw)
+- [Default Login](#default-login)
+- [Roles & Permissions](#roles--permissions)
+- [Grading & Assessment Model](#grading--assessment-model)
+- [Notifications](#notifications)
+- [Data Files](#data-files)
+- [Project Structure](#project-structure)
+- [Screenshots](#screenshots)
+
+---
+
+## Features at a Glance
+
+- Full OOP class hierarchy: `User`, `Admin`, `Teacher`, `Student`, `Course`, `ResultCard`
+- All data persisted via `fstream` to a `data/` folder — survives restarts
+- Role-based dashboards for Admin, Teacher, and Student
+- Assignment creation, submission, and status tracking, including file attachments
+- Configurable per-course assessment weighting (lab vs. non-lab courses)
+- Automatic letter-grade computation
+- Built-in, persistent notification system with unread badges
+- Editable user profile (email & phone) for every role
+- Self-registration for students and teachers from the login screen
+
+---
+
+## Getting Started
+
+### Console Build (Makefile / g++)
+
+**Option 1 — Makefile** (Linux/macOS, or Windows with MinGW + `make`)
+
+```bash
 make
 ./StudentPortal      # Linux/macOS
 StudentPortal.exe    # Windows
 ```
 
-### Option 2 — compile directly with g++
-```
+**Option 2 — compile directly with g++**
+
+```bash
 g++ -std=c++11 -Wall main.cpp User.cpp Admin.cpp Teacher.cpp Student.cpp Course.cpp ResultCard.cpp -o StudentPortal
 ./StudentPortal
 ```
 
-On first run, the program automatically creates a `data/` folder with empty
-`.txt` data files and seeds a default admin account:
+On first run, the program automatically creates a `data/` folder with empty `.txt` data files and seeds a default admin account (see [Default Login](#default-login)).
 
-```
-Username: admin
-Password: admin123
-```
+### Qt Widgets GUI Build
 
-Log in as admin to create courses and student/teacher accounts, or use the
-"Register" option on the main menu for students/teachers to self-sign-up.
+The Qt front end (`qt_main.cpp`) uses standard Qt widgets only (no custom widgets) and reuses the same OOP classes and `data/*.txt` format as the console app.
 
-## File Handling / Data Files
+**With qmake (Qt 5 or Qt 6)**
 
-| File                     | Format                                              |
-|--------------------------|------------------------------------------------------|
-| data/users.txt           | username\|password\|role\|name\|email\|phone          |
-| data/courses.txt         | courseID\|courseName\|creditHours\|teacherUsername\|hasLab |
-| data/enrollments.txt     | studentUsername\|courseID                             |
-| data/assignments.txt     | assignmentID\|courseID\|title\|description\|dueDate    |
-| data/submissions.txt     | assignmentID\|studentUsername\|solution\|status        |
-| data/marks.txt           | student\|courseID\|type\|number\|obtained\|maximum\|teacher\|timestamp (new); legacy formats remain readable |
-| data/attendance.txt      | studentUsername\|courseID\|date\|status                |
-| data/results.txt         | resultID\|studentUsername\|courseName\|marks\|grade\|semester |
+Open a Qt-enabled terminal in the project folder and run:
 
-## Roles & Features
-- **Admin**: add student accounts, manage/reset logins, create courses, assign
-  teachers to courses, enroll students in courses.
-- **Teacher**: create assignments, review/approve submissions, upload marks,
-  mark attendance, generate results (auto-computed letter grade).
-- **Student**: view enrolled courses, view/submit assignments, check
-  submission status, view marks/attendance/results.
-
-## Notes
-- The Qt Widgets application is the primary GUI entry point (`qt_main.cpp`).
-  The original console entry point (`main.cpp`) is kept separately and is not
-  included in the Qt executable.
-- Grading scale: A+ ≥ 90, A ≥ 85, A- ≥ 80, B+ ≥ 75, B ≥ 70,
-  B- ≥ 65, C ≥ 60, D ≥ 50, otherwise F.
-
-## Qt Widgets GUI build
-
-A Qt Widgets frontend is provided separately from the original console program.
-It reuses the same OOP classes and `data/*.txt` persistence format. The Qt target
-uses standard Qt widgets only (no custom widgets).
-
-### Build with qmake (Qt 5 or Qt 6)
-
-Open a Qt-enabled terminal in this folder and run:
-
-```sh
+```bash
 qmake StudentPortalQt.pro
 make
 ```
 
-Run `StudentPortalQt.exe` on Windows or `./StudentPortalQt` on Linux/macOS.
+Then run `StudentPortalQt.exe` (Windows) or `./StudentPortalQt` (Linux/macOS).
 
-### Build with CMake
+**With CMake**
 
-```sh
+```bash
 cmake -S . -B build
 cmake --build build --config Release
 ```
 
-The Qt GUI entry point is `qt_main.cpp`. The original console entry point remains
-`main.cpp`; it is intentionally excluded from the Qt target to avoid duplicate
-`main()` definitions. On first launch, the GUI creates the same `data/` files
-and default administrator account (`admin` / `admin123`) if the user file is
-empty. Student and teacher self-registration is available from the login screen.
+On first launch, the GUI creates the same `data/` files and default admin account if the user file is empty.
 
-## Assessment marks and notifications
+### Windows Build (MSYS2 UCRT64 / MinGW)
 
-- Courses can be marked as having a lab in **Admin → Manage Courses → Add/Edit**.
-- Non-lab courses use Quiz 15, Assignment 10, Midterm 25 and Final 50 (total 100).
-- All four quizzes contribute equally to the 15 semester marks; all four assignments contribute equally to the 10. Each quiz/assignment may have its own maximum (for example, 5 or 10 marks), and each score is normalized against its own maximum. An assessment not yet uploaded contributes zero until entered. Teachers select Quiz No. 1–4 or Assignment No. 1–4. Re-entering the same numbered assessment updates that record instead of creating a duplicate.
-- Lab courses scale theory components to 75 (Quiz 11.25, Assignment 7.50, Midterm 18.75, Final 37.50) and add Practical 10, Viva 5 and Lab Reports 10 (overall 100).
-- Each assessment is stored separately in `data/marks.txt` with its type, number, obtained marks, maximum marks, teacher and timestamp. Older total-mark records remain readable.
-- Students, teachers and administrators can edit their own email and phone number using **My Profile**. Username, role and name are not editable there.
-- Persistent notifications are stored in `data/notifications.txt` (created automatically on first launch); notification history records read/unread status.
-- Assignment creation notifies enrolled students; solution uploads notify the assigned teacher; assessment mark uploads/updates notify the relevant student. Teachers and enrolled students receive a one-time reminder when an assignment is due the following day, when they log in.
-
-### Windows build (MSYS2 UCRT64 / MinGW)
-
-Run these commands from the project folder in the VS Code PowerShell terminal:
+From the project folder, in a VS Code PowerShell terminal:
 
 ```powershell
 cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_PREFIX_PATH="C:/msys64/ucrt64"
@@ -110,12 +97,182 @@ cmake --build build --parallel
 .\build\StudentPortalQt.exe
 ```
 
-## Assignment submission workflow and notifications
+---
 
-- Teachers can create an assignment with a title, description, due date, and optional attachment. Attachments are copied into `data/assignment_files/` and their relative paths are stored with the assignment record.
-- Students can open an assignment attachment from **Assignments** using **Open Selected Attachment**.
-- A student solution is saved with status `Submitted` immediately. It appears in the teacher's **Submitted Solutions** list and is not counted as a missing submission.
-- The teacher's **Pending Assignments** view lists enrolled students who have not submitted a solution for each assignment.
-- Existing submission records that used the old `Pending` label are treated as submitted when displayed, because a submission record exists.
-- A red unread-count badge appears beside **Notifications**. Opening notification history marks the displayed notifications as read and refreshes the badge.
-- Assignment records with the original five fields remain supported; the optional sixth field stores an attachment path.
+## Default Login
+
+| Field    | Value     |
+|----------|-----------|
+| Username | `admin`   |
+| Password | `admin123`|
+
+Log in as admin to create courses and student/teacher accounts, or use **Register** on the main menu / login screen for students and teachers to self-sign-up.
+
+---
+
+## Roles & Permissions
+
+### Admin
+- Add student accounts; manage and reset logins
+- Create courses and mark them as lab or non-lab
+- Assign teachers to courses
+- Enroll students in courses
+
+### Teacher
+- Create assignments (title, description, due date, optional attachment)
+- Review and approve student submissions
+- Upload assessment marks
+- Mark attendance
+- Generate course results (letter grade auto-computed)
+
+### Student
+- View enrolled courses
+- View and submit assignments; open attachments
+- Check submission status
+- View marks, attendance, and results
+
+All three roles can edit their own **email** and **phone number** from **My Profile**. Username, role, and name are not editable there.
+
+---
+
+## Grading & Assessment Model
+
+**Letter grade scale:**
+
+| Grade | Minimum |
+|-------|---------|
+| A+    | ≥ 90    |
+| A     | ≥ 85    |
+| A-    | ≥ 80    |
+| B+    | ≥ 75    |
+| B     | ≥ 70    |
+| B-    | ≥ 65    |
+| C     | ≥ 60    |
+| D     | ≥ 50    |
+| F     | below 50|
+
+**Non-lab courses** (total 100):
+
+| Component  | Weight |
+|------------|--------|
+| Quizzes    | 15     |
+| Assignments| 10     |
+| Midterm    | 25     |
+| Final      | 50     |
+
+**Lab courses** — theory components scaled to 75, plus practical components (overall 100):
+
+| Component    | Weight |
+|--------------|--------|
+| Quiz         | 11.25  |
+| Assignment   | 7.50   |
+| Midterm      | 18.75  |
+| Final        | 37.50  |
+| Practical    | 10     |
+| Viva         | 5      |
+| Lab Reports  | 10     |
+
+Notes on scoring:
+- A course can have up to 4 quizzes and 4 assignments; each type contributes equally to its overall weight (e.g., the 4 quizzes together make up the 15 marks for a non-lab course).
+- Each quiz/assignment may have its own maximum (e.g., 5 or 10 marks) and is normalized against that maximum before being combined.
+- An assessment that hasn't been uploaded yet contributes zero until entered.
+- Teachers select the assessment by **Quiz No. 1–4** or **Assignment No. 1–4**; re-entering the same numbered assessment updates the existing record rather than creating a duplicate.
+- Each assessment is stored separately with its type, number, obtained marks, maximum marks, teacher, and timestamp. Older total-mark records remain readable for backward compatibility.
+
+---
+
+## Notifications
+
+- Persistent notifications are stored in `data/notifications.txt` (created automatically on first launch), with read/unread history.
+- Triggers:
+  - Assignment creation → notifies enrolled students
+  - Solution upload → notifies the assigned teacher
+  - Assessment mark upload/update → notifies the relevant student
+  - Due-date reminder → one-time reminder to teachers and enrolled students when an assignment is due the next day, shown at login
+- A red unread-count badge appears beside **Notifications**; opening the notification history marks items as read and refreshes the badge.
+
+---
+
+## Data Files
+
+All persistent data lives under `data/`, using pipe-delimited (`|`) text files:
+
+| File                        | Format |
+|-----------------------------|--------|
+| `data/users.txt`             | `username\|password\|role\|name\|email\|phone` |
+| `data/courses.txt`           | `courseID\|courseName\|creditHours\|teacherUsername\|hasLab` |
+| `data/enrollments.txt`       | `studentUsername\|courseID` |
+| `data/assignments.txt`       | `assignmentID\|courseID\|title\|description\|dueDate` (an optional 6th field stores an attachment path; records without it remain supported) |
+| `data/submissions.txt`       | `assignmentID\|studentUsername\|solution\|status` |
+| `data/marks.txt`             | `student\|courseID\|type\|number\|obtained\|maximum\|teacher\|timestamp` (current format; legacy total-mark formats remain readable) |
+| `data/attendance.txt`        | `studentUsername\|courseID\|date\|status` |
+| `data/results.txt`           | `resultID\|studentUsername\|courseName\|marks\|grade\|semester` |
+| `data/notifications.txt`     | Notification history (read/unread status) — created automatically |
+| `data/assignment_files/`     | Copies of assignment attachments, referenced by relative path from `assignments.txt` |
+
+**Submission status handling:**
+- A submitted solution is saved with status `Submitted` immediately and appears in the teacher's *Submitted Solutions* list — it is never counted as missing.
+- The teacher's *Pending Assignments* view lists only enrolled students who have **not yet** submitted a solution for a given assignment.
+- Older records that used the legacy `Pending` label are treated as submitted when displayed, since a submission record already exists for them.
+
+---
+
+## Project Structure
+
+```
+.
+├── main.cpp                 # Console entry point (excluded from Qt build)
+├── qt_main.cpp              # Qt Widgets GUI entry point
+├── User.cpp / .h
+├── Admin.cpp / .h
+├── Teacher.cpp / .h
+├── Student.cpp / .h
+├── Course.cpp / .h
+├── ResultCard.cpp / .h
+├── StudentPortalQt.pro      # qmake project file
+├── CMakeLists.txt           # CMake build file
+├── Makefile                 # Console build
+└── data/                    # Created automatically on first run
+    ├── users.txt
+    ├── courses.txt
+    ├── enrollments.txt
+    ├── assignments.txt
+    ├── submissions.txt
+    ├── marks.txt
+    ├── attendance.txt
+    ├── results.txt
+    ├── notifications.txt
+    └── assignment_files/
+```
+
+---
+
+## Screenshots
+
+The Qt GUI includes dedicated dashboards for each role.
+
+### Sign In
+COMSATS-branded login screen with username/password fields and a "Show" password toggle.
+
+![Sign In](screenshots/sign-in.png)
+
+### Admin Dashboard
+Overview of total students, teachers, and courses, plus quick actions for adding students and managing teachers/courses.
+
+![Admin Dashboard](screenshots/admin-dashboard.png)
+
+### Student Dashboard
+Snapshot of enrolled courses, pending assignments, and submissions, with quick links to courses, marks, attendance, and the result card.
+
+![Student Dashboard](screenshots/student-dashboard.png)
+
+### Teacher Dashboard
+Overview of assigned courses, pending submissions, and created assignments, with quick actions for assignments, marks, attendance, and results.
+
+![Teacher Dashboard](screenshots/teacher-dashboard.png)
+
+---
+
+## License
+
+Add your preferred license here (e.g., MIT) if this project will be shared or submitted publicly.
