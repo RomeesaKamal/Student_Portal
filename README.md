@@ -101,10 +101,10 @@ cmake --build build --parallel
 
 ## Default Login
 
-| Field    | Value     |
-|----------|-----------|
-| Username | `admin`   |
-| Password | `admin123`|
+| Field    | Value      |
+| -------- | ---------- |
+| Username | `admin`    |
+| Password | `admin123` |
 
 Log in as admin to create courses and student/teacher accounts, or use **Register** on the main menu / login screen for students and teachers to self-sign-up.
 
@@ -113,12 +113,14 @@ Log in as admin to create courses and student/teacher accounts, or use **Registe
 ## Roles & Permissions
 
 ### Admin
+
 - Add student accounts; manage and reset logins
 - Create courses and mark them as lab or non-lab
 - Assign teachers to courses
 - Enroll students in courses
 
 ### Teacher
+
 - Create assignments (title, description, due date, optional attachment)
 - Review and approve student submissions
 - Upload assessment marks
@@ -126,6 +128,7 @@ Log in as admin to create courses and student/teacher accounts, or use **Registe
 - Generate course results (letter grade auto-computed)
 
 ### Student
+
 - View enrolled courses
 - View and submit assignments; open attachments
 - Check submission status
@@ -139,40 +142,41 @@ All three roles can edit their own **email** and **phone number** from **My Prof
 
 **Letter grade scale:**
 
-| Grade | Minimum |
-|-------|---------|
-| A+    | ≥ 90    |
-| A     | ≥ 85    |
-| A-    | ≥ 80    |
-| B+    | ≥ 75    |
-| B     | ≥ 70    |
-| B-    | ≥ 65    |
-| C     | ≥ 60    |
-| D     | ≥ 50    |
-| F     | below 50|
+| Grade | Minimum  |
+| ----- | -------- |
+| A+    | ≥ 90     |
+| A     | ≥ 85     |
+| A-    | ≥ 80     |
+| B+    | ≥ 75     |
+| B     | ≥ 70     |
+| B-    | ≥ 65     |
+| C     | ≥ 60     |
+| D     | ≥ 50     |
+| F     | below 50 |
 
 **Non-lab courses** (total 100):
 
-| Component  | Weight |
-|------------|--------|
-| Quizzes    | 15     |
-| Assignments| 10     |
-| Midterm    | 25     |
-| Final      | 50     |
+| Component   | Weight |
+| ----------- | ------ |
+| Quizzes     | 15     |
+| Assignments | 10     |
+| Midterm     | 25     |
+| Final       | 50     |
 
 **Lab courses** — theory components scaled to 75, plus practical components (overall 100):
 
-| Component    | Weight |
-|--------------|--------|
-| Quiz         | 11.25  |
-| Assignment   | 7.50   |
-| Midterm      | 18.75  |
-| Final        | 37.50  |
-| Practical    | 10     |
-| Viva         | 5      |
-| Lab Reports  | 10     |
+| Component   | Weight |
+| ----------- | ------ |
+| Quiz        | 11.25  |
+| Assignment  | 7.50   |
+| Midterm     | 18.75  |
+| Final       | 37.50  |
+| Practical   | 10     |
+| Viva        | 5      |
+| Lab Reports | 10     |
 
 Notes on scoring:
+
 - A course can have up to 4 quizzes and 4 assignments; each type contributes equally to its overall weight (e.g., the 4 quizzes together make up the 15 marks for a non-lab course).
 - Each quiz/assignment may have its own maximum (e.g., 5 or 10 marks) and is normalized against that maximum before being combined.
 - An assessment that hasn't been uploaded yet contributes zero until entered.
@@ -197,22 +201,23 @@ Notes on scoring:
 
 All persistent data lives under `data/`, using pipe-delimited (`|`) text files:
 
-| File                        | Format |
-|-----------------------------|--------|
-| `data/users.txt`             | `username\|password\|role\|name\|email\|phone` |
-| `data/courses.txt`           | `courseID\|courseName\|creditHours\|teacherUsername\|hasLab` |
-| `data/enrollments.txt`       | `studentUsername\|courseID` |
-| `data/assignments.txt`       | `assignmentID\|courseID\|title\|description\|dueDate` (an optional 6th field stores an attachment path; records without it remain supported) |
-| `data/submissions.txt`       | `assignmentID\|studentUsername\|solution\|status` |
-| `data/marks.txt`             | `student\|courseID\|type\|number\|obtained\|maximum\|teacher\|timestamp` (current format; legacy total-mark formats remain readable) |
-| `data/attendance.txt`        | `studentUsername\|courseID\|date\|status` |
-| `data/results.txt`           | `resultID\|studentUsername\|courseName\|marks\|grade\|semester` |
-| `data/notifications.txt`     | Notification history (read/unread status) — created automatically |
-| `data/assignment_files/`     | Copies of assignment attachments, referenced by relative path from `assignments.txt` |
+| File                     | Format                                                                                                                                       |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data/users.txt`         | `username\|password\|role\|name\|email\|phone`                                                                                               |
+| `data/courses.txt`       | `courseID\|courseName\|creditHours\|teacherUsername\|hasLab`                                                                                 |
+| `data/enrollments.txt`   | `studentUsername\|courseID`                                                                                                                  |
+| `data/assignments.txt`   | `assignmentID\|courseID\|title\|description\|dueDate` (an optional 6th field stores an attachment path; records without it remain supported) |
+| `data/submissions.txt`   | `assignmentID\|studentUsername\|solution\|status`                                                                                            |
+| `data/marks.txt`         | `student\|courseID\|type\|number\|obtained\|maximum\|teacher\|timestamp` (current format; legacy total-mark formats remain readable)         |
+| `data/attendance.txt`    | `studentUsername\|courseID\|date\|status`                                                                                                    |
+| `data/results.txt`       | `resultID\|studentUsername\|courseName\|marks\|grade\|semester`                                                                              |
+| `data/notifications.txt` | Notification history (read/unread status) — created automatically                                                                            |
+| `data/assignment_files/` | Copies of assignment attachments, referenced by relative path from `assignments.txt`                                                         |
 
 **Submission status handling:**
-- A submitted solution is saved with status `Submitted` immediately and appears in the teacher's *Submitted Solutions* list — it is never counted as missing.
-- The teacher's *Pending Assignments* view lists only enrolled students who have **not yet** submitted a solution for a given assignment.
+
+- A submitted solution is saved with status `Submitted` immediately and appears in the teacher's _Submitted Solutions_ list — it is never counted as missing.
+- The teacher's _Pending Assignments_ view lists only enrolled students who have **not yet** submitted a solution for a given assignment.
 - Older records that used the legacy `Pending` label are treated as submitted when displayed, since a submission record already exists for them.
 
 ---
@@ -252,24 +257,28 @@ All persistent data lives under `data/`, using pipe-delimited (`|`) text files:
 The Qt GUI includes dedicated dashboards for each role.
 
 ### Sign In
+
 COMSATS-branded login screen with username/password fields and a "Show" password toggle.
 
-![Sign In](screenshots/sign-in.png)
+![Sign In](/sign-in.png)
 
 ### Admin Dashboard
+
 Overview of total students, teachers, and courses, plus quick actions for adding students and managing teachers/courses.
 
-![Admin Dashboard](screenshots/admin-dashboard.png)
+![Admin Dashboard](/admin-dashboard.png)
 
 ### Student Dashboard
+
 Snapshot of enrolled courses, pending assignments, and submissions, with quick links to courses, marks, attendance, and the result card.
 
-![Student Dashboard](screenshots/student-dashboard.png)
+![Student Dashboard](/student-dashboard.png)
 
 ### Teacher Dashboard
+
 Overview of assigned courses, pending submissions, and created assignments, with quick actions for assignments, marks, attendance, and results.
 
-![Teacher Dashboard](screenshots/teacher-dashboard.png)
+![Teacher Dashboard](/teacher-dashboard.png)
 
 ---
 
