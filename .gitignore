@@ -1,42 +1,33 @@
-# Prerequisites
+
+# C++ prerequisites
 *.d
 
-# Compiled Object files
+# Compiled object files
 *.slo
 *.lo
 *.o
 *.obj
 
-# Precompiled Headers
+# Precompiled headers
 *.gch
 *.pch
 
-# Linker files
-*.ilk
-
-# Debugger Files
-*.pdb
-
-# Compiled Dynamic libraries
+# Libraries
 *.so
 *.dylib
 *.dll
-*.so.*
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
 *.a
 *.lib
+*.lai
+*.la
 
-# Executables
+# Executables and debug files
 *.exe
 *.out
 *.app
+*.ilk
+*.pdb
+*.dwo
 
 # Build directories
 [Bb]uild/
@@ -57,12 +48,18 @@ compile_commands.json
 *.bak
 *.swp
 
+# Qt generated files
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+
 # vcpkg
 vcpkg_installed/
 
-# debug information files
-*.dwo
-
-# test output & cache
+# Test output and cache
 Testing/
 .cache/
+
+# Application runtime data (keep folder only)
+data/*
+!data/.gitkeep
